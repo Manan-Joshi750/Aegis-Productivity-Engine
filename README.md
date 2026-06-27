@@ -27,30 +27,28 @@ Instead of overwhelming users with endless lists, Aegis mathematically calculate
 
 ---
 
-## 🚀 Core Features (Hackathon Hit-List)
+## 🚀 Core Features
 
-I didn't just meet the problem statement; I engineered beyond it.
-
-### 🧠 1. Mathematical Urgency Engine
+### 1. Mathematical Urgency Engine
 Tasks are not prioritized by simple "High/Medium/Low" tags. Aegis uses a custom Node.js backend algorithm to calculate a dynamic **U-Score** based on the ratio of *Time Remaining* to *Time Required*. If a 2-hour task is due in 3 hours, the U-Score spikes, triggering automated escalation.
 
-### 🤖 2. Multi-Agent AI Routing (Gemini 2.5 Flash)
+### 2. Multi-Agent AI Routing (Gemini 2.5 Flash)
 Tasks are autonomously assigned to specialized AI agents based on their U-Score:
 * **Chronos (U < 1.5):** Handles stable scheduling and generates 1-Click Google Calendar syncs.
 * **Stratum (Complex/Overwhelming):** Autonomously decomposes massive tasks into 3 highly actionable micro-steps.
 * **Aegis (U > 5.0):** Triggers a red-alert UI lockdown for critical emergencies (e.g., imminent financial deadlines).
 
-### 🎯 3. The Anti-Paralysis "Focus Tunnel"
+### 3. The Anti-Paralysis "Focus Tunnel"
 When a user is overwhelmed, standard lists fail. Aegis hides the entire application and traps the user in a visually calming "Micro-Step Tunnel," serving only one tiny, AI-generated step at a time until the sequence is complete.
 
-### 📧 4. The Mail Sniper (Unstructured Data Pipeline)
+### 4. The Mail Sniper (Unstructured Data Pipeline)
 Users can paste raw, unstructured emails into the app. Gemini instantly extracts the core directive, deduces absolute deadlines, formats the data into JSON, and injects it directly into the Urgency Engine.
 
-### 🎙️ 5. Bi-Directional Accessibility
+### 5. Bi-Directional Accessibility
 * **Voice Input:** Users can dictate complex tasks directly into the Command Bar using the Web Speech API.
 * **Voice Synthesis:** When paralyzed by a task, the "Accountability Buddy" uses native browser APIs to audibly guide the user back to a state of calm execution.
 
-### 🔥 6. Gamification & Dopamine Loops
+### 6. Gamification & Dopamine Loops
 Completing task sequences fires a `canvas-confetti` celebration and increments a persistent streak counter, actively rewiring the user's brain for positive execution habits.
 
 ---
@@ -112,6 +110,7 @@ Navigate to http://localhost:5173 in your browser.
 
 ## 👨‍💻 Engineered By
 *Manan Joshi*
+
 Dr. B.R. Ambedkar National Institute of Technology, Jalandhar (IT '27)
 
 Combining a deep passion for mathematics and logic with full-stack MERN development, Aegis was engineered to bridge the gap between algorithmic precision (The Urgency Engine) and human psychology (The Focus Tunnel).
