@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:5000/api/tasks';
+const API_BASE_URL = '/api/tasks';
 
 export const useTaskStore = create((set, get) => ({
   tasks: [],

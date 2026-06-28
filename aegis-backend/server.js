@@ -1,8 +1,8 @@
-// server.js
 require('dotenv').config(); // MUST be at the very top!
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path'); // <-- Added for path resolution
 
 const taskRoutes = require('./routes/taskRoutes');
 
@@ -12,8 +12,18 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Routes
+// API Routes
 app.use('/api/tasks', taskRoutes);
+
+// SERVE FRONTEND
+// Serve the static files from the compiled React build
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Catch-all route to serve index.html for any frontend navigation
+// (Must remain BELOW the API routes so it doesn't intercept them)
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
 // Database Connection
 mongoose.connect(process.env.MONGO_URI)
