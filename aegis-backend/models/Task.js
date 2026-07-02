@@ -1,6 +1,12 @@
 const mongoose = require('mongoose');
 
 const TaskSchema = new mongoose.Schema({
+  // Link task to a specific user
+  userId: { 
+    type: mongoose.Schema.Types.ObjectId, 
+    ref: 'User', 
+    required: true 
+  },
   title: { 
     type: String, 
     required: true,

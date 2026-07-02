@@ -8,6 +8,10 @@ const {
   completeTask, 
   syncEmails    
 } = require('../controllers/taskController');
+const { protect } = require('../middleware/authMiddleware'); // Import middleware
+
+// Apply the protect middleware to ALL routes below this line
+router.use(protect);
 
 // Mail Sniper (Must be above /:taskId to avoid param collision)
 router.post('/sync-mail', syncEmails);
@@ -20,7 +24,6 @@ router.post('/process/:taskId', processTask);
 
 // Mark task completed
 router.patch('/:taskId/complete', completeTask);
-
 
 // READ Endpoints
 router.get('/', getAllTasks);

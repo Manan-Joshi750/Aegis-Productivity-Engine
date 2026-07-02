@@ -2,20 +2,83 @@ import { create } from 'zustand';
 import axios from 'axios';
 
 const API_BASE_URL = '/api/tasks';
+const AUTH_URL = '/api/auth';
+
+// Auto-inject token into all requests if it exists
+axios.interceptors.request.use((config) => {
+  const user = JSON.parse(localStorage.getItem('aegis_user'));
+  if (user && user.token) {
+    config.headers.Authorization = `Bearer ${user.token}`;
+  }
+  return config;
+});
+
+// Helper to get initial state safely on page load
+const getInitialUser = () => JSON.parse(localStorage.getItem('aegis_user')) || null;
+const getInitialStreak = (user) => {
+  if (!user) return 0;
+  return parseInt(localStorage.getItem(`aegis_streak_${user._id}`) || '0', 10);
+};
+
+const initialUser = getInitialUser();
 
 export const useTaskStore = create((set, get) => ({
+  user: initialUser,
+  authError: null,
+  
   tasks: [],
   isLoading: false,
   error: null,
   isDecluttered: false,
   
-  tasksResolved: parseInt(localStorage.getItem('aegis_streak') || '0', 10),
+  // Initialize streak based on the specific logged-in user
+  tasksResolved: getInitialStreak(initialUser),
 
   microTaskMode: false,
   activeMicroSteps: [],
   currentMicroStepIndex: 0,
   parentTaskContext: null,
 
+  // --- AUTHENTICATION ACTIONS ---
+  registerUser: async (email, password) => {
+    set({ isLoading: true, authError: null });
+    try {
+      const response = await axios.post(`${AUTH_URL}/register`, { email, password });
+      localStorage.setItem('aegis_user', JSON.stringify(response.data));
+      // Brand new user always starts with 0 streak
+      set({ user: response.data, tasksResolved: 0, isLoading: false });
+      return true;
+    } catch (error) {
+      set({ authError: error.response?.data?.message || 'Registration failed', isLoading: false });
+      return false;
+    }
+  },
+
+  loginUser: async (email, password) => {
+    set({ isLoading: true, authError: null });
+    try {
+      const response = await axios.post(`${AUTH_URL}/login`, { email, password });
+      const userData = response.data;
+      localStorage.setItem('aegis_user', JSON.stringify(userData));
+      
+      // Fetch the specific user's streak from local storage
+      const userStreak = parseInt(localStorage.getItem(`aegis_streak_${userData._id}`) || '0', 10);
+      
+      set({ user: userData, tasksResolved: userStreak, isLoading: false });
+      return true;
+    } catch (error) {
+      set({ authError: error.response?.data?.message || 'Login failed', isLoading: false });
+      return false;
+    }
+  },
+
+  logoutUser: () => {
+    localStorage.removeItem('aegis_user');
+    // Clear user and streak on logout
+    set({ user: null, tasks: [], tasksResolved: 0 }); 
+  },
+
+  // --- TASK ACTIONS ---
   getHighestUrgencyTask: () => {
     const { tasks } = get();
     if (tasks.length === 0) return null;
@@ -33,8 +96,10 @@ export const useTaskStore = create((set, get) => ({
   toggleDeclutter: () => set((state) => ({ isDecluttered: !state.isDecluttered })),
 
   incrementResolvedCount: () => set((state) => {
+    if (!state.user) return state; // Safety check
     const newCount = state.tasksResolved + 1;
-    localStorage.setItem('aegis_streak', newCount.toString());
+    // Save streak tied specifically to this user's ID
+    localStorage.setItem(`aegis_streak_${state.user._id}`, newCount.toString());
     return { tasksResolved: newCount };
   }),
 
@@ -63,13 +128,18 @@ export const useTaskStore = create((set, get) => ({
   },
 
   fetchTasks: async () => {
+    if (!get().user) return; 
     set({ isLoading: true, error: null });
     try {
       const response = await axios.get(API_BASE_URL);
       set({ tasks: response.data, isLoading: false });
     } catch (error) {
       console.error('Error fetching tasks:', error);
-      set({ error: 'Failed to synchronize with Aegis.', isLoading: false });
+      if (error.response?.status === 401) {
+        get().logoutUser();
+      } else {
+        set({ error: 'Failed to synchronize with Aegis.', isLoading: false });
+      }
     }
   },
 
@@ -96,7 +166,6 @@ export const useTaskStore = create((set, get) => ({
     }
   },
 
-  // Completion Loop & Mail Sniper Actions
   markTaskComplete: async (taskId) => {
     try {
       await axios.patch(`${API_BASE_URL}/${taskId}/complete`);
@@ -108,7 +177,6 @@ export const useTaskStore = create((set, get) => ({
     }
   },
 
-  // Accept dynamic payload
   syncEmailTasks: async (emailText) => {
     set({ isLoading: true });
     try {

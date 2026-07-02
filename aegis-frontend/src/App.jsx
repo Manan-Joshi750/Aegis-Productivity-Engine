@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShieldAlert, CalendarClock, LayoutList, AlertTriangle, ChevronDown, ChevronUp, LayoutGrid, Zap, ToggleLeft, ToggleRight, Flame, CalendarPlus, Mail, X, Loader2 } from 'lucide-react';
+import { ShieldAlert, CalendarClock, LayoutList, AlertTriangle, ChevronDown, ChevronUp, LayoutGrid, Zap, ToggleLeft, ToggleRight, Flame, CalendarPlus, Mail, X, Loader2, LogOut } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useTaskStore } from './store/useTaskStore';
 import MicroActionEngine from './components/MicroActionEngine';
 import AccountabilityBuddy from './components/AccountabilityBuddy';
 import AegisCommandBar from './components/AegisCommandBar';
+import AuthScreen from './components/AuthScreen';
 
 function App() {
   const { 
+    user,
+    logoutUser,
     tasks,
     fetchTasks, 
     isLoading, 
@@ -34,8 +37,15 @@ function App() {
   const [isExtracting, setIsExtracting] = useState(false);
 
   useEffect(() => {
-    fetchTasks();
-  }, [fetchTasks]);
+    if (user) {
+      fetchTasks();
+    }
+  }, [fetchTasks, user]);
+
+  // If not authenticated, show Login Screen
+  if (!user) {
+    return <AuthScreen />;
+  }
 
   const toggleTaskExpansion = async (taskId) => {
     if (expandedTaskId === taskId) {
@@ -66,7 +76,6 @@ function App() {
     window.open(googleCalendarUrl, '_blank');
   };
 
-  // Handle the dynamic email submission
   const handleEmailExtract = async () => {
     if (!emailInput.trim()) return;
     setIsExtracting(true);
@@ -88,8 +97,8 @@ function App() {
   const visibleTasks = getVisibleTasks();
   const topTask = getHighestUrgencyTask();
 
-  if (isLoading && tasks.length === 0 && !isExtracting) return <div className="flex h-screen items-center justify-center text-xl text-slate-300 font-mono animate-pulse">Synchronizing Aegis...</div>;
-  if (error) return <div className="flex h-screen items-center justify-center text-red-400 font-mono">{error}</div>;
+  if (isLoading && tasks.length === 0 && !isExtracting) return <div className="flex h-screen bg-[#0f172a] items-center justify-center text-xl text-slate-300 font-mono animate-pulse">Synchronizing Aegis...</div>;
+  if (error) return <div className="flex h-screen bg-[#0f172a] items-center justify-center text-red-400 font-mono">{error}</div>;
 
   return (
     <div className="min-h-screen bg-[#0f172a] p-8 max-w-5xl mx-auto flex flex-col relative">
@@ -148,10 +157,12 @@ function App() {
             <ShieldAlert className="w-8 h-8 text-red-500" />
             Aegis Dashboard
           </h1>
-          <p className="text-slate-400 font-mono text-sm">Autonomous Remediation & Productivity Engine</p>
+          <p className="text-slate-400 font-mono text-sm flex items-center gap-2">
+            Operative: <span className="text-slate-300">{user.email}</span>
+          </p>
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4">
           
           {tasksResolved > 0 && (
             <div className="flex items-center gap-2 text-orange-400 bg-orange-400/10 px-4 py-2 rounded-lg border border-orange-500/20 font-bold text-sm">
@@ -162,7 +173,7 @@ function App() {
 
           <button 
             onClick={() => setIsMailModalOpen(true)} 
-            className="flex items-center gap-2 px-4 py-2 bg-slate-800 text-slate-300 rounded-lg border border-slate-700 hover:border-indigo-500 hover:text-indigo-400 transition text-sm font-semibold"
+            className="flex items-center gap-2 px-3 py-2 bg-slate-800 text-slate-300 rounded-lg border border-slate-700 hover:border-indigo-500 hover:text-indigo-400 transition text-sm font-semibold"
           >
             <Mail className="w-4 h-4" /> Sync Inbox
           </button>
@@ -170,24 +181,33 @@ function App() {
           <div className="flex bg-slate-800 rounded-lg p-1 border border-slate-700">
             <button 
               onClick={() => setViewMode('focus')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold transition ${viewMode === 'focus' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold transition ${viewMode === 'focus' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
             >
-              <Zap className="w-4 h-4" /> Focus View
+              <Zap className="w-4 h-4" /> Focus
             </button>
             <button 
               onClick={() => setViewMode('grid')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold transition ${viewMode === 'grid' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold transition ${viewMode === 'grid' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
             >
-              <LayoutGrid className="w-4 h-4" /> Triage Grid
+              <LayoutGrid className="w-4 h-4" /> Grid
             </button>
           </div>
 
           <button 
             onClick={toggleDeclutter}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 hover:border-slate-500 transition text-sm font-bold text-slate-300"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 hover:border-slate-500 transition text-sm font-bold text-slate-300"
           >
-            {isDecluttered ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-slate-500" />}
-            De-Clutter (U &lt; 1.5)
+            {isDecluttered ? <ToggleRight className="w-5 h-5 text-green-400" /> : <ToggleLeft className="w-5 h-5 text-slate-500" />}
+            De-Clutter
+          </button>
+
+          {/* New Logout Button */}
+          <button 
+            onClick={logoutUser}
+            className="flex items-center justify-center p-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 hover:border-red-500 transition"
+            title="Logout"
+          >
+            <LogOut className="w-5 h-5" />
           </button>
         </div>
       </header>

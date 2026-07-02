@@ -5,6 +5,7 @@ const cors = require('cors');
 const path = require('path'); // <-- Added for path resolution
 
 const taskRoutes = require('./routes/taskRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.use(cors());
 app.use(express.json());
 
 // API Routes
+app.use('/api/auth', authRoutes);
 app.use('/api/tasks', taskRoutes);
 
 // SERVE FRONTEND
@@ -21,7 +23,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Catch-all route to serve index.html for any frontend navigation
 // (Must remain BELOW the API routes so it doesn't intercept them)
-app.get('*', (req, res) => {
+app.get('/*catchall', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
