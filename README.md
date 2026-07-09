@@ -4,7 +4,9 @@
 
 Built for the **Coding Ninjas Vibe2Ship Hackathon**, Aegis is an AI-powered, multi-agent productivity companion engineered specifically to combat executive dysfunction, task paralysis, and missed deadlines. 
 
-Instead of overwhelming users with endless lists, Aegis mathematically calculates urgency, autonomously routes tasks to specialized AI agents, and seamlessly forces focus through dynamic UI interventions.
+Instead of overwhelming users with endless lists, Aegis mathematically calculates urgency, autonomously routes tasks to specialized AI agents, and seamlessly forces focus through dynamic UI interventions. 
+
+The system is elevated to a true production-ready SaaS, introducing enterprise-grade user data isolation, secure session boundaries, and container-optimized deployment.
 
 ---
 
@@ -29,26 +31,29 @@ Instead of overwhelming users with endless lists, Aegis mathematically calculate
 
 ## 🚀 Core Features
 
-### 1. Mathematical Urgency Engine
+### 1. Enterprise-Grade Authentication & Data Isolation
+Aegis supports full user signup, login, and session persistence. Powered by secure JSON Web Tokens (JWT) and robust password hashing (`bcryptjs`), every operational prompt, task card, and streak parameter is strictly isolated. The underlying AI models inject unique user identifiers into the system instructions, ensuring completely private, personalized agent contexts.
+
+### 2. Mathematical Urgency Engine
 Tasks are not prioritized by simple "High/Medium/Low" tags. Aegis uses a custom Node.js backend algorithm to calculate a dynamic **U-Score** based on the ratio of *Time Remaining* to *Time Required*. If a 2-hour task is due in 3 hours, the U-Score spikes, triggering automated escalation.
 
-### 2. Multi-Agent AI Routing (Gemini 2.5 Flash)
+### 3. Multi-Agent AI Routing (Gemini 2.5 Flash)
 Tasks are autonomously assigned to specialized AI agents based on their U-Score:
 * **Chronos (U < 1.5):** Handles stable scheduling and generates 1-Click Google Calendar syncs.
 * **Stratum (Complex/Overwhelming):** Autonomously decomposes massive tasks into 3 highly actionable micro-steps.
 * **Aegis (U > 5.0):** Triggers a red-alert UI lockdown for critical emergencies (e.g., imminent financial deadlines).
 
-### 3. The Anti-Paralysis "Focus Tunnel"
+### 4. The Anti-Paralysis "Focus Tunnel"
 When a user is overwhelmed, standard lists fail. Aegis hides the entire application and traps the user in a visually calming "Micro-Step Tunnel," serving only one tiny, AI-generated step at a time until the sequence is complete.
 
-### 4. The Mail Sniper (Unstructured Data Pipeline)
+### 5. The Mail Sniper (Unstructured Data Pipeline)
 Users can paste raw, unstructured emails into the app. Gemini instantly extracts the core directive, deduces absolute deadlines, formats the data into JSON, and injects it directly into the Urgency Engine.
 
-### 5. Bi-Directional Accessibility
+### 6. Bi-Directional Accessibility
 * **Voice Input:** Users can dictate complex tasks directly into the Command Bar using the Web Speech API.
 * **Voice Synthesis:** When paralyzed by a task, the "Accountability Buddy" uses native browser APIs to audibly guide the user back to a state of calm execution.
 
-### 6. Gamification & Dopamine Loops
+### 7. Gamification & Dopamine Loops
 Completing task sequences fires a `canvas-confetti` celebration and increments a persistent streak counter, actively rewiring the user's brain for positive execution habits.
 
 ---
@@ -62,9 +67,13 @@ Completing task sequences fires a `canvas-confetti` celebration and increments a
 * **Framer Motion:** Fluid, professional-grade animations and layout transitions.
 
 **Backend:**
-* **Node.js & Express.js:** Robust API routing and mathematical calculations.
-* **MongoDB (Mongoose):** NoSQL database handling complex parent-child task schemas.
-* **Google Gemini SDK:** Utilizing `gemini-2.5-flash` with forced JSON MIME typing for rapid, structured AI reasoning. Features a built-in `while`-loop retry architecture to face-tank API rate limits (503s) gracefully.
+* **Node.js & Express.js (v5 Syntax):** Robust API routing, mathematical calculations, and static file serving.
+* **MongoDB (Mongoose ODM):** NoSQL database handling secure relational user profiles and hierarchical parent-child task schemas.
+* **JWT & BcryptJS:** Secure, token-based session verification middleware and password encryption layer.
+* **Google Gemini SDK:** Utilizing `gemini-2.5-flash` via Google AI Studio with forced JSON MIME typing for rapid, structured AI reasoning. Features a built-in `while`-loop retry architecture to face-tank API rate limits (503s) gracefully.
+
+**Deployment Strategy:**
+* Optimized for a unified single-container cloud architecture serving optimized static React production bundles from the Express `public` root directory. Leverages an **Asynchronous Background Connection Sequence** to satisfy strict container health checks on **Google Cloud Run**.
 
 ---
 
@@ -89,6 +98,7 @@ Create a .env file in the aegis-backend directory and add your keys:
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
 GEMINI_API_KEY=your_google_gemini_api_key
+JWT_SECRET=your_secure_jwt_signing_key
 ```
 Start the server:
 
